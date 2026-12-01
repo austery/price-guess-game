@@ -248,7 +248,9 @@
         if (view.introStep === 2) return renderRules();
         if (view.isTiebreak) return renderTiebreakIntro();
         if (view.isPractice) return view.practiceNumber === 1 ? renderJoin() : renderPracticeNext();
-        return view.roundNumber === 1 ? renderJoin() : renderStandings(false);
+        // After practice everyone has joined already, so round 1 gets a plain "it counts now" screen without the QR code.
+        if (view.roundNumber === 1) return view.practiceDone ? renderRealStart() : renderJoin();
+        return renderStandings(false);
       }
       if (view.phase === "open" || view.phase === "locked") return renderDish();
       if (view.phase === "revealed") return renderReveal();
@@ -276,6 +278,15 @@
         <div class="standings">
           <h1>Practice round ${view.practiceNumber} of ${view.practiceTotal}</h1>
           <p class="muted" style="font-size:2vw">One more warm-up — this one doesn't count either.</p>
+          ${chips(false, true)}
+        </div>`;
+    }
+
+    function renderRealStart() {
+      main.innerHTML = `
+        <div class="standings">
+          <div class="notice ok" style="font-size:2.2vw;margin-bottom:1.5vw">✅ Practice over — <strong>from now on it counts!</strong></div>
+          <h1>Round 1 of ${view.totalRounds}</h1>
           ${chips(false, true)}
         </div>`;
     }
@@ -328,9 +339,7 @@
     function renderJoin() {
       const banner = view.isPractice
         ? `<div class="notice" style="font-size:1.8vw;margin-bottom:1.5vw">🏋️ First, ${view.practiceTotal} practice round${view.practiceTotal === 1 ? "" : "s"} — they don't count!</div>`
-        : view.practiceDone
-          ? `<div class="notice ok" style="font-size:2.2vw;margin-bottom:1.5vw">✅ Practice over — <strong>from now on it counts!</strong></div>`
-          : "";
+        : "";
       main.innerHTML = `
         <div class="join">
           <img src="/qr.svg" alt="QR code to join" />
